@@ -8,7 +8,7 @@
 
   const track = $('track'), figure = $('figure');
   const photoDetail = $('photo-detail'), photoFinish = $('photo-finish');
-  const shade = document.querySelector('.shade'), spot = document.querySelector('.spot'), corner = document.querySelector('.corner');
+  const shade = document.querySelector('.shade'), spot = document.querySelector('.spot');
   const bar = $('bar'), count = $('count'), nav = $('nav');
   const copies = [...document.querySelectorAll('.copy')].map(el => {
     const [a, b] = nums(el.dataset.range); return { el, a, b };
@@ -68,7 +68,6 @@
     const toDetail = seg(p, .665, .715), toFinish = seg(p, .775, .835);
     figure.style.transform = `scale(${1 + 1.6 * zoom})`;
     figure.style.opacity = (.55 + .45 * seg(p, 0, .05)) * (1 - toDetail);
-    corner.style.opacity = 1 - toDetail;
     photoDetail.style.opacity = toDetail * (1 - toFinish);
     photoDetail.style.transform = `scale(${1.12 - .1 * seg(p, .66, .84)})`;
     photoFinish.style.opacity = toFinish;
