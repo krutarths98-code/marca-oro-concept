@@ -101,47 +101,28 @@
 
 <!-- ============ FITTING ROOM ============ -->
 <section class="look" id="look" aria-label="Build your look">
-  <div class="look-head reveal-up">
-    <p class="eyebrow">The wardrobe</p>
-    <h2 class="display">Open <em>the closet.</em></h2>
-    <p class="lead">Slide along the rails. Whatever hangs in the centre is what you are wearing.</p>
-  </div>
-  <div class="look-grid">
+  <div class="look-stage">
+    <div class="look-panel">
+      <p class="eyebrow">The wardrobe</p>
+      <h2 class="display">Build <em>your look.</em></h2>
+      <p class="lead">Keep scrolling and the look changes. Or choose each piece yourself.</p>
+      <div class="picks" id="picks"></div>
+      <div class="look-actions">
+        <a class="btn" id="look-cta" href="https://marcaoro.ae/book-a-visit">Book a fitting for this look</a>
+        <p class="look-note">Illustrative looks. Every Marca Oro garment is cut from cloth you choose in person.</p>
+      </div>
+    </div>
     <div class="model">
-      <div class="model-frame">
-        <img id="look-a" class="on" src="assets/look/charcoal-white-tie.jpg" alt="Model wearing a charcoal suit, white shirt and black silk tie">
-        <img id="look-b" src="" alt="" aria-hidden="true">
-      </div>
-      <div class="neck" role="group" aria-label="Neckwear">
-        <button type="button" data-neck="tie" class="on">Silk tie</button>
-        <button type="button" data-neck="open">Open collar</button>
+      <div class="model-frame" id="look-frame" role="img" aria-label="Model wearing the chosen look">
+        <canvas width="800" height="1200"></canvas>
+        <canvas width="800" height="1200"></canvas>
       </div>
     </div>
-    <div class="closet">
-      <div class="rack" id="rack-suit">
-        <p class="rail-title"><span>01</span>Suit cloth</p>
-        <div class="rack-view" tabindex="0" role="group" aria-label="Suit cloth rail. Use the arrow keys to slide."></div>
-        <div class="rack-foot">
-          <button type="button" class="rack-arrow" data-step="-1" aria-label="Previous suit cloth">&#8592;</button>
-          <p class="rack-name" aria-live="polite"></p>
-          <button type="button" class="rack-arrow" data-step="1" aria-label="Next suit cloth">&#8594;</button>
-        </div>
-      </div>
-      <div class="rack" id="rack-shirt">
-        <p class="rail-title"><span>02</span>Shirt</p>
-        <div class="rack-view" tabindex="0" role="group" aria-label="Shirt rail. Use the arrow keys to slide."></div>
-        <div class="rack-foot">
-          <button type="button" class="rack-arrow" data-step="-1" aria-label="Previous shirt">&#8592;</button>
-          <p class="rack-name" aria-live="polite"></p>
-          <button type="button" class="rack-arrow" data-step="1" aria-label="Next shirt">&#8594;</button>
-        </div>
-      </div>
+    <div class="hud look-hud">
+      <span id="look-count">Look 01 / 06</span>
+      <div class="bar"><i id="look-bar"></i></div>
+      <span id="look-name" aria-live="polite"></span>
     </div>
-  </div>
-  <div class="look-foot">
-    <p class="look-summary" id="look-summary"></p>
-    <a class="btn" id="look-cta" href="https://marcaoro.ae/book-a-visit">Book a fitting for this look</a>
-    <p class="look-note">Illustrative looks. Every Marca Oro garment is cut from cloth you choose in person.</p>
   </div>
 </section>
 
