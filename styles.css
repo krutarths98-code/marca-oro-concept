@@ -35,7 +35,7 @@ em{font-style:italic;color:var(--gold-hi)}
 .nav nav a:not(.btn):hover{color:var(--gold-hi)}
 
 /* pinned sequence */
-.track{height:900vh;position:relative}
+.track{height:760vh;position:relative}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:
   radial-gradient(120% 80% at 50% 115%,#1c130d 0,transparent 60%),#0b0504}
 .spot{position:absolute;inset:0;background:
@@ -50,11 +50,9 @@ em{font-style:italic;color:var(--gold-hi)}
 
 .figure{position:absolute;inset:0;display:grid;place-items:center;padding-top:3vh;will-change:transform,opacity;transform-origin:0 0}
 .suitwrap{position:relative;height:min(88vh,88svh);aspect-ratio:1;max-width:100vw}
-.frame{position:absolute;inset:0;opacity:0;will-change:opacity,transform;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(transparent,#000 7%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(transparent,#000 7%,#000 91%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
-.measure{position:absolute;inset:0;width:100%;height:100%;opacity:0;overflow:visible}
-.measure path{fill:none;stroke:var(--gold-hi);stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:1}
-.measure text{fill:var(--gold-hi);font:500 15px var(--sans);letter-spacing:.3em;text-transform:uppercase}
-
+.suitwrap.man{aspect-ratio:2/3;height:min(94vh,94svh);transform-origin:50% 100%;will-change:transform,opacity,filter;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 5%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 5%,#000 88%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+.suitwrap.man canvas{display:block;width:100%;height:100%}
 .copy{position:absolute;top:50%;width:min(400px,34vw);opacity:0;visibility:hidden;will-change:transform,opacity}
 .copy.left{left:clamp(24px,7vw,120px)}
 .copy.right{right:clamp(24px,7vw,120px)}
@@ -121,7 +119,7 @@ section:not(.track){padding:clamp(96px,14vw,180px) 0;position:relative}
   #photo-detail{inset:-34% -30% 26% -30%;-webkit-mask-image:linear-gradient(#000 68%,transparent);mask-image:linear-gradient(#000 68%,transparent)}
   .nav nav a:not(.btn){display:none}
   .figure{align-items:start;padding-top:9svh}
-  .suitwrap{height:auto;width:min(100vw,52svh)}
+  .suitwrap,.suitwrap.man{height:auto;width:min(88vw,40svh)}
   .shade,.shade.flip{transform:none;background:linear-gradient(0deg,rgba(13,10,9,.96) 0,rgba(13,10,9,.8) 36%,rgba(13,10,9,.15) 64%)}
   .copy.left,.copy.right{left:20px;right:20px;width:auto;top:auto;bottom:74px;text-align:center}
   .copy.left p,.copy.right p{margin-inline:auto}

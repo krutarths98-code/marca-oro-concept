@@ -5,47 +5,104 @@
   const io = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const nums = s => s.split(',').map(Number);
   const $ = id => document.getElementById(id);
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
   const wrap = $('suitwrap');
-  const side = p => seg(p, .10, .15) - 2 * seg(p, .26, .31) + 2 * seg(p, .42, .47) - 2 * seg(p, .58, .62);
-  const track = $('track'), figure = $('figure'), measure = $('measure');
+  const side = p => seg(p, .10, .15) - 2 * seg(p, .24, .29) + 2 * seg(p, .38, .43) - 2 * seg(p, .58, .62);
+  const track = $('track'), figure = $('figure');
   const photoDetail = $('photo-detail'), photoFinish = $('photo-finish');
   const shade = document.querySelector('.shade'), spot = document.querySelector('.spot');
   const bar = $('bar'), count = $('count'), nav = $('nav');
-
-  const frames = [...document.querySelectorAll('.frame')].map(el => {
-    const [a, b] = nums(el.dataset.in); return { el, a, b };
-  });
   const copies = [...document.querySelectorAll('.copy')].map(el => {
     const [a, b] = nums(el.dataset.range); return { el, a, b };
   });
-  const mPaths = [...measure.querySelectorAll('path')];
-  const mTexts = [...measure.querySelectorAll('text')];
-  const chapters = [.10, .26, .42, .58, .80];
+  const chapters = [.10, .24, .38, .58, .80];
+
+  // ---------- the man ----------
+  // One photograph of him in the finished suit, one of him before it (the suit only
+  // traced in threads of gold light), and a mask for each garment. Scrolling weaves
+  // each garment in; scrolling back unpicks it again.
+  const cv = $('man'), ctx = cv.getContext('2d'), W = 800, H = 1200;
+  const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+  const s1 = mk(), c1 = s1.getContext('2d'), s2 = mk(), c2 = s2.getContext('2d');
+  const pic = {}; let ready = false;
+  const files = { base: 'assets/walk/base.jpg', full: 'assets/look/charcoal-white-tie.jpg', trousers: 'assets/walk/trousers.png', shirt: 'assets/walk/shirt.png', jacket: 'assets/walk/jacket.png' };
+  Promise.all(Object.entries(files).map(([k, url]) => new Promise((ok, no) => {
+    const im = new Image(); im.onload = () => { pic[k] = im; ok(); }; im.onerror = no; im.src = url;
+  }))).then(() => { ready = true; last = ''; render(); }).catch(() => {});
+
+  // order the suit goes on: [mask, start, end, first row, last row, direction]
+  const GARMENTS = [
+    ['trousers', .12, .24, 1200, 720, -1],
+    ['shirt', .24, .36, 50, 975, 1],
+    ['jacket', .38, .52, 80, 990, 1],
+  ];
+  const SOFT = 70;
+  function weave(mask, t, from, to, dir) {
+    if (t <= 0) return;
+    c1.globalCompositeOperation = 'source-over';
+    c1.clearRect(0, 0, W, H);
+    c1.drawImage(pic.full, 0, 0, W, H);
+    c1.globalCompositeOperation = 'destination-in';
+    c1.drawImage(pic[mask], 0, 0, W, H);
+    if (t < 1) {
+      const edge = from + (to - from + dir * SOFT) * t;       // the row the thread has reached
+      const g = c1.createLinearGradient(0, edge - dir * SOFT, 0, edge);
+      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      c1.fillStyle = g; c1.fillRect(0, 0, W, H);
+      // a line of gold light where the cloth is being woven
+      c2.globalCompositeOperation = 'source-over';
+      c2.clearRect(0, 0, W, H);
+      const b = c2.createLinearGradient(0, edge - 46, 0, edge + 46);
+      b.addColorStop(0, 'rgba(226,172,110,0)'); b.addColorStop(.5, 'rgba(240,196,140,.95)'); b.addColorStop(1, 'rgba(226,172,110,0)');
+      c2.fillStyle = b; c2.fillRect(0, edge - 46, W, 92);
+      c2.globalCompositeOperation = 'destination-in';
+      c2.drawImage(pic[mask], 0, 0, W, H);
+    }
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    ctx.drawImage(s1, 0, 0);
+    if (t < 1) {
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7 * Math.sin(Math.PI * clamp(t * 1.15));
+      ctx.drawImage(s2, 0, 0);
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    }
+  }
+  let last = '';
+  function drawMan(p) {
+    if (!ready) return;
+    const ts = GARMENTS.map(g => io(seg(p, g[1], g[2])));
+    const key = ts.map(t => t.toFixed(3)).join();
+    if (key === last) return;
+    last = key;
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(pic.base, 0, 0, W, H);
+    GARMENTS.forEach((g, i) => weave(g[0], ts[i], g[3], g[4], g[5]));
+  }
 
   function render() {
     const max = track.offsetHeight - innerHeight;
     const p = clamp(-track.getBoundingClientRect().top / max);
 
-    // each photograph dissolves in over the last and settles
-    for (const o of frames) {
-      const t = io(seg(p, o.a, o.b));
-      o.el.style.opacity = t;
-      o.el.style.transform = `scale(${1.05 - .05 * t})`;
-    }
-
-    // tape-measure lines
-    measure.style.opacity = seg(p, .26, .28) * (1 - seg(p, .41, .45));
-    mPaths.forEach((el, i) => { el.style.strokeDashoffset = 1 - io(seg(p, .27 + i * .02, .33 + i * .02)); });
-    mTexts.forEach((el, i) => { el.style.opacity = seg(p, .31 + i * .02, .34 + i * .02); });
+    // he walks out of the dark toward you; scroll back and he walks away again
+    const near = ease(seg(p, 0, .54));
+    const settle = 1 - seg(p, .48, .55);
+    const stride = calm ? 0 : p * 74;                           // radians of walk cycle
+    const s = .44 + .56 * near;
+    const bob = Math.abs(Math.sin(stride)) * -9 * settle * s;
+    const sway = Math.sin(stride) * .7 * settle;
+    wrap.style.transform = `translate(${sway * 6}px,${bob}px) rotate(${sway * .5}deg) scale(${s})`;
+    wrap.style.opacity = .3 + .7 * seg(p, .0, .12);
+    wrap.style.filter = near < .98 ? `blur(${((1 - near) * 2.6).toFixed(2)}px)` : 'none';
+    drawMan(p);
 
     // push in on the cuff, then hand over to the photographs
     const zoom = io(seg(p, .60, .70));
     const toDetail = seg(p, .665, .715), toFinish = seg(p, .775, .835);
-    const W = innerWidth, H = innerHeight;
-    const shift = W > 860 ? io(clamp(Math.abs(side(p)))) * Math.sign(side(p)) * Math.min(W * .17, Math.max(0, (W - wrap.offsetWidth) / 2)) : 0;
-    const ox = wrap.offsetLeft + wrap.offsetWidth * .235, oy = wrap.offsetTop + wrap.offsetHeight * .73;
-    const tx = shift * (1 - zoom) + zoom * (W * (W > 860 ? .32 : .5) - ox), ty = zoom * (H * .5 - oy);
+    const VW = innerWidth, VH = innerHeight;
+    const shift = VW > 860 ? io(clamp(Math.abs(side(p)))) * Math.sign(side(p)) * Math.min(VW * .17, Math.max(0, (VW - wrap.offsetWidth) / 2)) : 0;
+    const ox = wrap.offsetLeft + wrap.offsetWidth * .175, oy = wrap.offsetTop + wrap.offsetHeight * .785;
+    const tx = shift * (1 - zoom) + zoom * (VW * (VW > 860 ? .32 : .5) - ox), ty = zoom * (VH * .5 - oy);
     figure.style.transformOrigin = `${ox}px ${oy}px`;
     figure.style.transform = `translate(${tx}px,${ty}px) scale(${1 + 1.5 * zoom})`;
     figure.style.opacity = 1 - toDetail;
